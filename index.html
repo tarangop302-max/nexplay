@@ -87,11 +87,11 @@ body.playing .game-stage{min-height:75vh}@media(max-width:520px){.desktop-nav{ba
 <section id="playView" class="view"><div class="play-bar"><a class="game-btn" href="#home">← Back to home</a><a class="game-btn" href="#games">All games</a></div><div class="game-stage" id="gameStage"></div></section>
 <section id="quizzesView" class="view"><div class="page-heading"><h1>Quiz <span class="gradient-text">arena.</span></h1></div><div class="filter-row" id="topics"></div><div class="quiz-panel" id="quizPanel">Pick a subject.</div></section>
 <section id="dailyView" class="view"><div class="page-heading"><h1>Daily <span class="gradient-text">challenge.</span></h1><p>Five new questions every day. One scored try.</p></div><div class="quiz-panel" id="dailyPanel"></div></section>
-<section id="leaderboardView" class="view"><div class="page-heading"><h1>Your <span class="gradient-text">best.</span></h1><p>Personal bests on this device. Global rankings need online accounts.</p></div><div class="filter-row"><select id="period"><option value="all">All time</option><option value="week">Last 7 days</option></select><select id="activity"></select></div><div class="leaderboard-panel" id="rows"></div></section>
+<section id="leaderboardView" class="view"><div class="page-heading"><h1>Your <span class="gradient-text">best.</span></h1><p>Your bests, or the online top 10.</p></div><p><label><input type="checkbox" id="shareOnline"> Post my new scores and name to the public leaderboard</label></p><div class="filter-row"><select id="scope" aria-label="Leaderboard"><option value="mine">This device</option><option value="online">Online</option></select><select id="period"><option value="all">All time</option><option value="week">Last 7 days</option></select><select id="activity"></select></div><div class="leaderboard-panel" id="rows"></div></section>
 <section id="profileView" class="view"><div class="page-heading"><h1>Player <span class="gradient-text">profile.</span></h1></div><div class="game-stage" id="profile"></div></section>
 <section id="aboutView" class="view"><div class="page-heading"><h1>About</h1></div><div class="info"><p>NEXPLAY is a free collection of quick games and quizzes to test your reactions, memory and knowledge. No account needed.</p><p>Found a bug or have an idea? <a href="https://github.com/tarangop302-max/nexplay/issues">Tell us on GitHub</a>.</p></div></section>
 <section id="helpView" class="view"><div class="page-heading"><h1>How to play</h1></div><div class="info"><h3>Tic Tac Toe</h3><p>Get three in a row, against the computer or a friend. On Hardest a draw counts as a win.</p><h3>Reaction Test</h3><p>Press Start, wait for green, then tap. Ignore red.</p><h3>Number Guess</h3><p>Guess the secret number using the Too low and Too high hints. Tip: guess the middle of the range.</p><h3>Memory Match</h3><p>Flip two cards at a time and find every pair.</p><h3>Pattern Recall</h3><p>Watch the squares light up, then tap them in the same order.</p><h3>Math Sprint</h3><p>Answer 10 sums quickly and correctly.</p><h3>Daily challenge</h3><p>Five new questions each day. One scored try.</p></div></section>
-<section id="privacyView" class="view"><div class="page-heading"><h1>Privacy policy</h1></div><div class="info"><p>Last updated: 30 December 2026.</p><h3>What is saved</h3><p>Your name, avatar, scores and daily streak are saved only in your browser. NEXPLAY does not send them to a server. Clearing your browser data deletes them.</p><h3>Third parties</h3><p>The site is hosted on GitHub Pages, and GitHub may log visitors’ IP addresses for security. Fonts may load from Google Fonts, which receives your IP address.</p><h3>Sharing</h3><p>The share button sends your score only when you choose to.</p><h3>Contact</h3><p><a href="https://github.com/tarangop302-max/nexplay/issues">GitHub issues</a></p></div></section>
+<section id="privacyView" class="view"><div class="page-heading"><h1>Privacy policy</h1></div><div class="info"><p>Last updated: 30 December 2026.</p><h3>What is saved</h3><p>Your name, avatar, scores and daily streak are saved in your browser. When you create a profile, they are also stored privately in our database (Supabase) under an anonymous account; ask us on GitHub to delete them. If you turn on online sharing on the Leaderboard page, your player name, game, score and time are also sent to our database (Supabase) and shown publicly. Do not use your real name. Turning sharing off or clearing browser data does not delete scores already posted; ask us on GitHub to remove them.</p><h3>Third parties</h3><p>The site is hosted on GitHub Pages, and GitHub may log visitors’ IP addresses for security. Fonts may load from Google Fonts, which receives your IP address.</p><h3>Sharing</h3><p>The share button sends your score only when you choose to.</p><h3>Contact</h3><p><a href="https://github.com/tarangop302-max/nexplay/issues">GitHub issues</a></p></div></section>
 </main>
 
     <footer><a class="brand footer-brand" href="#"><span class="brand-mark">N</span><span>NEX<span class="accent">PLAY</span></span></a><span><a class="foot" href="#about">About</a> · <a class="foot" href="#help">How to play</a> · <a class="foot" href="#privacy">Privacy</a></span><span>© <span id="year"></span> NEXPLAY</span></footer>
@@ -99,6 +99,12 @@ body.playing .game-stage{min-height:75vh}@media(max-width:520px){.desktop-nav{ba
 
   <script src="https://accounts.google.com/gsi/client" async onload="if(location.hash==='#profile')renderProfile()"></script>
   <button class="primary-btn" id="share" hidden>Share my score</button>
+  <dialog id="welcome" style="background:#111722;color:#fff;border:1px solid #444;border-radius:16px;max-width:320px;text-align:center">
+    <h2>Create your profile</h2>
+    <p>Your player name, avatar, scores and streak are saved online. Don’t use your real name.</p>
+    <p><input id="wName" maxlength="16" placeholder="Player name" aria-label="Player name"> <select id="wAv" aria-label="Avatar"><option>👤</option><option>🦊</option><option>🐼</option><option>🚀</option><option>👾</option><option>🐯</option></select></p>
+    <button class="game-btn" id="wGo">Start playing</button>
+  </dialog>
   <script>const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -109,8 +115,57 @@ const later=(f,ms)=>timers.push(setTimeout(f,ms));
 const stopTimers=()=>{timers.forEach(clearTimeout);timers=[]};
 const history_=()=>load('nexplayScores',[]);
 let shareText='';
+const SB_URL='https://pwshfgkpwmbaxofshixu.supabase.co/rest/v1/scores';
+const SB_KEY='sb_publishable_NUKVrqo36XMN8TPEwLfYUQ_Jd_KbtGh';
+const SB='https://pwshfgkpwmbaxofshixu.supabase.co';
+async function sbPost(path,body,headers={}){
+  const r=await fetch(SB+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',...headers},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status);
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+async function session(){
+  let a=load('nexplayAuth',null);
+  if(a&&a.expires_at*1000>Date.now()+60000)return a;
+  const d=a?await sbPost('/auth/v1/token?grant_type=refresh_token',{refresh_token:a.refresh_token}):await sbPost('/auth/v1/signup',{});
+  a={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:d.expires_at||Date.now()/1000+d.expires_in,id:d.user.id};
+  save('nexplayAuth',a);return a;
+}
+let syncQueue=Promise.resolve();
+function syncProfile(){
+  if(!load('nexplayProfile',false))return;
+  syncQueue=syncQueue.then(async()=>{
+    const a=await session();
+    await sbPost('/rest/v1/profiles',{id:a.id,player:load('nexplayName','Player').slice(0,16),avatar:load('nexplayAvatar','👤'),total:Math.round(total()),
+      data:{scores:history_(),daily:load('nexplayDaily',{})},updated_at:new Date().toISOString()},
+      {Authorization:'Bearer '+a.access_token,Prefer:'resolution=merge-duplicates,return=minimal'});
+  }).catch(e=>console.warn('Profile not saved',e));
+}
+function postScore(activity,score){
+  if(!load('nexplayShare',false)||score<0)return;
+  fetch(SB_URL,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify({player:load('nexplayName','Player').slice(0,16),activity,score:Math.round(score)})}).catch(()=>{});
+}
+let boardRun=0;
+async function renderOnline(){
+  const run=++boardRun,sel=$('#activity'),rows=$('#rows');
+  rows.innerHTML='<div class="empty-state">Loading...</div>';
+  const q=new URLSearchParams({select:'player,activity,score',order:'score.desc',limit:100});
+  if(sel.value)q.set('activity','eq.'+sel.value);
+  if($('#period').value==='week')q.set('created_at','gte.'+new Date(Date.now()-6048e5).toISOString());
+  try{
+    const r=await fetch(SB_URL+'?'+q,{headers:{apikey:SB_KEY}});
+    if(!r.ok)throw 0;
+    const data=await r.json();
+    if(run!==boardRun)return;
+    const have=[...sel.options].map(o=>o.value);
+    new Set(data.map(d=>d.activity)).forEach(a=>{if(!have.includes(a))sel.add(new Option(a,a))});
+    rows.innerHTML=data.slice(0,10).map((d,i)=>`<div class="leader-row"><span>#${i+1} ${esc(d.player)}</span><span>${esc(d.activity)}</span><strong>${+d.score}</strong></div>`).join('')||'<div class="empty-state">No online scores yet.</div>';
+  }catch{if(run===boardRun)rows.innerHTML='<div class="empty-state">Could not load the online leaderboard.</div>'}
+}
 function saveScore(activity,score,type='game'){
   shareText=`I scored ${score} in ${activity} on NEXPLAY. Can you beat it?`;$('#share').hidden=false;
+  postScore(activity,score);
+  setTimeout(syncProfile,500);
   save('nexplayScores',[{activity,score,type,date:Date.now()},...history_()].slice(0,300));
   save('nexplayTotal',total()+(load('nexplayTotal',null)===null?0:score));
 }
@@ -119,11 +174,16 @@ function renderBoard(){
   const all=history_(), sel=$('#activity'), cur=sel.value;
   sel.innerHTML='<option value="">All games and quizzes</option>'+[...new Set(all.map(s=>s.activity))].map(a=>`<option>${esc(a)}</option>`).join('');
   sel.value=cur;
+  if(cur&&sel.value!==cur){sel.add(new Option(cur,cur));sel.value=cur}
+  $('#shareOnline').checked=load('nexplayShare',false);
+  if($('#scope').value==='online')return renderOnline();
+  boardRun++;
   const from=$('#period').value==='week'?Date.now()-6048e5:0;
   const list=all.filter(s=>s.date>=from&&(!sel.value||s.activity===sel.value)).sort((a,b)=>b.score-a.score).slice(0,10);
   $('#rows').innerHTML=list.map((s,i)=>`<div class="leader-row"><span>#${i+1} ${esc(load('nexplayName','You'))}</span><span>${esc(s.activity)}</span><strong>${s.score}</strong></div>`).join('')||'<div class="empty-state">No scores yet. Play a game to get started.</div>';
 }
-$('#period').onchange=$('#activity').onchange=renderBoard;
+$('#scope').onchange=$('#period').onchange=$('#activity').onchange=renderBoard;
+$('#shareOnline').onchange=e=>save('nexplayShare',e.target.checked);
 // Paste your Google OAuth Web client ID between the quotes.
 const GOOGLE_CLIENT_ID='PASTE_YOUR_CLIENT_ID.apps.googleusercontent.com';
 let gReady=false;
@@ -150,7 +210,7 @@ function renderProfile(){
   const list=t=>h.filter(s=>s.type===t).slice(0,8).map(s=>`<p>${esc(s.activity)}: <b>${s.score}</b> (${new Date(s.date).toLocaleDateString()})</p>`).join('')||'<p>Nothing yet.</p>';
   $('#profile').innerHTML=`<div class="game-ui"><div class="big">${av}</div><div id="gbox"></div><br><input id="name" maxlength="16" aria-label="Username" value="${esc(load('nexplayName','Player'))}"> <select id="av" aria-label="Avatar">${['👤','🦊','🐼','🚀','👾','🐯'].map(a=>`<option ${a===av?'selected':''}>${a}</option>`).join('')}</select> <button class="game-btn" id="saveP">Save profile</button><div class="big">${total()} points</div><h3>Achievements</h3><p>${badges.map(([n,ok])=>(ok?'🏅 ':'🔒 ')+n).join(' &nbsp; ')}</p><h3>Game history</h3>${list('game')}<h3>Quiz history</h3>${list('quiz')}</div>`;
   googleBox();
-  $('#saveP').onclick=()=>{save('nexplayName',$('#name').value.trim()||'Player');save('nexplayAvatar',$('#av').value);$('#avatar').textContent=$('#av').value;renderProfile()};
+  $('#saveP').onclick=()=>{save('nexplayName',$('#name').value.trim()||'Player');save('nexplayAvatar',$('#av').value);$('#avatar').textContent=$('#av').value;syncProfile();renderProfile()};
 }
 function route(){
   stopTimers();$('#share').hidden=true;
@@ -351,6 +411,17 @@ function showDaily(){
     runQuiz(el,shuffle(all,r).slice(0,5),'Daily challenge',score=>save('nexplayDaily',{day,score,streak}));
   };
 }
+
+if(!load('nexplayProfile',false)){
+  const w=$('#welcome');
+  $('#wName').value=load('nexplayName','');$('#wAv').value=load('nexplayAvatar','👤');
+  w.oncancel=e=>e.preventDefault();w.showModal();
+  $('#wGo').onclick=()=>{
+    const n=$('#wName').value.trim();if(!n)return $('#wName').focus();
+    save('nexplayName',n);save('nexplayAvatar',$('#wAv').value);save('nexplayProfile',true);
+    $('#avatar').textContent=$('#wAv').value;w.close();syncProfile();route();
+  };
+}else syncProfile();
 </script>
 </body>
 </html>
