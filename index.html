@@ -90,7 +90,7 @@ body.playing .game-stage{min-height:75vh}@media(max-width:520px){.desktop-nav{ba
 <section id="leaderboardView" class="view"><div class="page-heading"><h1>Your <span class="gradient-text">best.</span></h1><p>Your bests, or the online top 10.</p></div><p><label><input type="checkbox" id="shareOnline"> Post my new scores and name to the public leaderboard</label></p><div class="filter-row"><select id="scope" aria-label="Leaderboard"><option value="mine">This device</option><option value="online">Online</option></select><select id="period"><option value="all">All time</option><option value="week">Last 7 days</option></select><select id="activity"></select></div><div class="leaderboard-panel" id="rows"></div></section>
 <section id="profileView" class="view"><div class="page-heading"><h1>Player <span class="gradient-text">profile.</span></h1></div><div class="game-stage" id="profile"></div></section>
 <section id="aboutView" class="view"><div class="page-heading"><h1>About</h1></div><div class="info"><p>NEXPLAY is a free collection of quick games and quizzes to test your reactions, memory and knowledge. No account needed.</p><p>Found a bug or have an idea? <a href="https://github.com/tarangop302-max/nexplay/issues">Tell us on GitHub</a>.</p></div></section>
-<section id="helpView" class="view"><div class="page-heading"><h1>How to play</h1></div><div class="info"><h3>Tic Tac Toe</h3><p>Get three in a row, against the computer or a friend. On Hardest a draw counts as a win.</p><h3>Reaction Test</h3><p>Press Start, wait for green, then tap. Ignore red.</p><h3>Number Guess</h3><p>Guess the secret number using the Too low and Too high hints. Tip: guess the middle of the range.</p><h3>Memory Match</h3><p>Flip two cards at a time and find every pair.</p><h3>Pattern Recall</h3><p>Watch the squares light up, then tap them in the same order.</p><h3>Math Sprint</h3><p>Answer 10 sums quickly and correctly.</p><h3>Daily challenge</h3><p>Five new questions each day. One scored try.</p></div></section>
+<section id="helpView" class="view"><div class="page-heading"><h1>How to play</h1></div><div class="info"><h3>Tic Tac Toe</h3><p>Get three in a row, against the computer or a friend. On Hardest a draw counts as a win.</p><h3>Wordle</h3><p>Guess the five-letter word. Green is the right spot, yellow is elsewhere in the word, grey means no more of that letter.</p><h3>Arrow Puzzle</h3><p>Tap an arrow to slide it out of the maze. The way ahead of its head must be empty, or you lose a life.</p><h3>Reaction Test</h3><p>Press Start, wait for green, then tap. Ignore red.</p><h3>Number Guess</h3><p>Guess the secret number using the Too low and Too high hints. Tip: guess the middle of the range.</p><h3>Memory Match</h3><p>Flip two cards at a time and find every pair.</p><h3>Pattern Recall</h3><p>Watch the squares light up, then tap them in the same order.</p><h3>Math Sprint</h3><p>Answer 10 sums quickly and correctly.</p><h3>Daily challenge</h3><p>Five new questions each day. One scored try.</p></div></section>
 <section id="privacyView" class="view"><div class="page-heading"><h1>Privacy policy</h1></div><div class="info"><p>Last updated: 30 December 2026.</p><h3>What is saved</h3><p>Your name, avatar, scores and daily streak are saved in your browser. When you create a profile, they are also stored privately in our database (Supabase) under an anonymous account; ask us on GitHub to delete them. If you turn on online sharing on the Leaderboard page, your player name, game, score and time are also sent to our database (Supabase) and shown publicly. Do not use your real name. Turning sharing off or clearing browser data does not delete scores already posted; ask us on GitHub to remove them.</p><h3>Third parties</h3><p>The site is hosted on GitHub Pages, and GitHub may log visitors’ IP addresses for security. Fonts may load from Google Fonts, which receives your IP address.</p><h3>Sharing</h3><p>The share button sends your score only when you choose to.</p><h3>Contact</h3><p><a href="https://github.com/tarangop302-max/nexplay/issues">GitHub issues</a></p></div></section>
 </main>
 
@@ -246,7 +246,9 @@ const G={
  guess:['🔢','Number Guess','Find the secret number.',['solo','brain']],
  memory:['🃏','Memory Match','Find all the matching pairs.',['solo','brain']],
  pattern:['🟪','Pattern Recall','Watch the squares, then repeat the order.',['solo','brain']],
- math:['➗','Math Sprint','Answer 10 sums. Faster is better.',['solo','brain']]
+ math:['➗','Math Sprint','Answer 10 sums. Faster is better.',['solo','brain']],
+ wordle:['🔤','Wordle','Guess the hidden five-letter word.',['solo','brain']],
+ arrows:['🏹','Arrow Puzzle','Tap arrows in the right order to clear the board.',['solo','brain']]
 };
 const F={all:'All',solo:'Solo',two:'Two players',brain:'Brain training'};
 const box=(h)=>$('#gameStage').innerHTML=`<div class="game-ui">${h}</div>`;
@@ -264,21 +266,117 @@ const INFO={
  guess:['1 to 50, unlimited tries.','1 to 100, unlimited tries.','1 to 200, 10 tries.','1 to 500, 10 tries.','1 to 1,000, 10 tries.','1 to 100,000, only 15 tries.'],
  memory:['4 pairs.','6 pairs.','8 pairs, faster flip-back.','8 pairs, very fast flip-back.','10 pairs, 14 misses max.','12 pairs, 8 misses max.'],
  pattern:['Slow.','Medium speed.','Starts with 2 squares.','Fast, starts with 3.','16 squares, starts with 4.','16 squares, starts with 5, flashes very fast.'],
+ wordle:['8 guesses.','7 guesses.','6 guesses.','5 guesses.','4 guesses.','3 guesses.'],
+ arrows:Array.from({length:12},(_,i)=>`Puzzle ${i+1} of 12. 3 chances.`),
  math:['Numbers up to 11.','Numbers up to 13.','Up to 26, 15 s each.','Up to 51, 12 s each.','Up to 100, 8 s each.','Like 47 × 83 + 512, 7 s each. One miss ends it.']
 };
 let lastLv=0;
 function setup(k){
-  box(`<h3>${G[k][1]}</h3><p>${G[k][2]}</p><select id="lv" aria-label="Difficulty">${LV.map((n,i)=>`<option value="${i}" ${i===lastLv?'selected':''}>${n}</option>`).join('')}</select> ${btn('start','Start')}${k==='tictactoe'?btn('two','Two players, one device'):''}<p id="info">${INFO[k][lastLv]}</p>`);
+  const levels=k==='arrows'?Array.from({length:12},(_,i)=>`Level ${i+1}`):LV;
+  if(lastLv>=levels.length)lastLv=0;
+  box(`<h3>${G[k][1]}</h3><p>${G[k][2]}</p><select id="lv" aria-label="Difficulty">${levels.map((n,i)=>`<option value="${i}" ${i===lastLv?'selected':''}>${n}</option>`).join('')}</select> ${btn('start','Start')}${k==='tictactoe'?btn('two','Two players, one device'):''}<p id="info">${INFO[k][lastLv]}</p>`);
   $('#lv').onchange=()=>{lastLv=+$('#lv').value;$('#info').textContent=INFO[k][lastLv]};
   $('#start').onclick=()=>play(k,+$('#lv').value);
   if(k==='tictactoe')$('#two').onclick=()=>play(k,0,true);
+}
+const WORDS='apple beach brain bread brick chair chalk charm chess cloud crane crown dance dream drink eagle earth feast field flame flute fruit ghost giant glass globe grape grass green heart honey horse house juice knife lemon light lucky magic mango march metal money month mouse music night ocean onion paint panda paper party peach pearl piano pilot pizza plane plant plate point power queen quick quiet radio river robot round sheep shine shirt smile smoke snake space spice sport stair stone storm sugar sweet table tiger toast tooth tower train treat truck voice water whale wheat wheel white world write youth zebra'.split(' ');
+function playWordle(lv,name,head,again,ready){
+  const word=WORDS[Math.random()*WORDS.length|0].toUpperCase(),max=8-lv;let guess='',used=0,done=false;
+  const tile='display:inline-block;width:42px;height:42px;line-height:42px;margin:2px;border:1px solid #666;border-radius:6px;font-weight:700';
+  const row=(t,c=[])=>`<div>${[0,1,2,3,4].map(i=>`<span style="${tile};background:${c[i]||'transparent'}">${t[i]||''}</span>`).join('')}</div>`;
+  const key=(k,label=k)=>`<button data-k="${k}" style="min-width:30px;height:44px;margin:2px;border:0;border-radius:6px;background:#3a4256;color:#fff;font-weight:700">${label}</button>`;
+  box(`${head}<div id="done"></div><div id="now">${row('')}</div><p id="st">${max} guesses left.</p><div>${['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(r=>`<div>${[...r].map(c=>key(c)).join('')}</div>`).join('')}${key('DEL','⌫')}${key('OK','Enter')}</div>${again}`);ready();
+  $$('#gameStage [data-k]').forEach(b=>b.onclick=()=>{
+    if(done)return;const k=b.dataset.k;
+    if(k==='DEL')guess=guess.slice(0,-1);
+    else if(k!=='OK'){if(guess.length<5)guess+=k}
+    else if(guess.length===5){
+      const left=[...word],c=Array(5).fill('#4b5060');
+      [...guess].forEach((x,i)=>{if(x===word[i]){c[i]='#2e8b57';left[i]=''}});
+      [...guess].forEach((x,i)=>{const j=left.indexOf(x);if(x!==word[i]&&j>-1){c[i]='#b59f3b';left[j]=''}});
+      $('#done').insertAdjacentHTML('beforeend',row(guess,c));
+      [...guess].forEach((x,i)=>{const e=$(`#gameStage [data-k="${x}"]`);if(c[i]==='#2e8b57'||e.dataset.c!=='#2e8b57'&&(c[i]==='#b59f3b'||!e.dataset.c)){e.dataset.c=c[i];e.style.background=c[i]}});
+      used++;
+      if(guess===word){done=true;$('#st').textContent=`Solved in ${used}!`;saveScore(name,100+(max-used)*50+lv*100)}
+      else if(used===max){done=true;$('#st').textContent=`Out of guesses. It was ${word}.`}
+      else $('#st').textContent=`${max-used} guesses left.`;
+      guess='';
+    }
+    $('#now').innerHTML=done?'':row(guess);
+  });
+}
+function buildMaze(lv){
+  let seed=lv*7919+17;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296};
+  const W=[13,15,17,19,20,22,23,25,26,28,29,30][lv],H=Math.round(W*1.4),used=new Set(),arrows=[];
+  const D=[[0,-1],[1,0],[0,1],[-1,0]],id=(x,y)=>y*W+x,inside=(x,y)=>x>=0&&y>=0&&x<W&&y<H,free=(x,y)=>inside(x,y)&&!used.has(id(x,y));
+  const ray=(x,y,[dx,dy])=>{const r=[];for(x+=dx,y+=dy;inside(x,y);x+=dx,y+=dy)r.push(id(x,y));return r};
+  // Each new arrow has a clear way out past the earlier ones, so every board can be solved.
+  for(let t=0;t<W*H*60;t++){
+    const x=rnd()*W|0,y=rnd()*H|0,d=D[rnd()*4|0];
+    let cx=x-d[0],cy=y-d[1];
+    if(!free(x,y)||!free(cx,cy))continue;
+    const out=ray(x,y,d);if(out.some(c=>used.has(c)))continue;
+    const cells=[[x,y],[cx,cy]],mine=new Set([id(x,y),id(cx,cy),...out]),len=4+rnd()*(10+lv*2)|0;
+    const open=(px,py)=>free(px,py)&&!mine.has(id(px,py)),room=(px,py)=>D.filter(([dx,dy])=>open(px+dx,py+dy)).length;
+    let last=[-d[0],-d[1]];
+    while(cells.length<len){
+      const opts=D.filter(([dx,dy])=>open(cx+dx,cy+dy));
+      if(!opts.length)break;
+      const straight=opts.find(o=>o[0]===last[0]&&o[1]===last[1]);
+      last=straight&&rnd()<.5?straight:opts.map(o=>[room(cx+o[0],cy+o[1])+rnd()*1.5,o]).sort((p,q)=>p[0]-q[0])[0][1];
+      cx+=last[0];cy+=last[1];cells.push([cx,cy]);mine.add(id(cx,cy));
+    }
+    cells.forEach(c=>used.add(id(...c)));arrows.push({cells:cells.reverse(),d,out});
+  }
+  // Grow tails into leftover gaps without blocking the way out of any arrow placed later.
+  for(let more=true;more;){
+    more=false;const later_=new Set();
+    for(let i=arrows.length-1;i>=0;i--){
+      const q=arrows[i],[tx,ty]=q.cells[0];
+      const n=D.map(([dx,dy])=>[tx+dx,ty+dy]).find(([nx,ny])=>free(nx,ny)&&!later_.has(id(nx,ny))&&!q.out.includes(id(nx,ny)));
+      if(n){q.cells.unshift(n);used.add(id(...n));more=true}
+      q.out.forEach(c=>later_.add(c));
+    }
+  }
+  return{W,H,id,arrows,fill:used.size/(W*H)};
+}
+function playArrows(lv,name,head,again,ready){
+  const{W,H,id,arrows}=buildMaze(lv);
+  let lives=3,left=arrows.length,done=false;
+  const hearts=()=>'❤️'.repeat(lives)||'💔';
+  const shapes=arrows.map((a,i)=>{
+    const pts=a.cells.map(([x,y])=>`${x*10+5},${y*10+5}`).join(' L'),[hx,hy]=a.cells.at(-1),[dx,dy]=a.d,X=hx*10+5,Y=hy*10+5;
+    return `<g data-a="${i}" style="color:#10163a;cursor:pointer"><path d="M${pts}" fill="none" stroke="transparent" stroke-width="9"/><path class="body" d="M${pts}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path class="tip" d="M${X+dx*5},${Y+dy*5}L${X-dy*3.5},${Y+dx*3.5}L${X+dy*3.5},${Y-dx*3.5}Z" fill="currentColor"/></g>`;
+  }).join('');
+  box(`${head}<p><span id="st">${hearts()}</span> <button class="game-btn" id="zoom">Zoom in</button></p><div style="overflow:auto;max-height:70vh"><svg viewBox="0 0 ${W*10} ${H*10}" style="width:100%;max-width:420px;background:#fff;border-radius:12px;touch-action:manipulation">${shapes}</svg></div>${again}`);ready();
+  let big=false;$('#zoom').onclick=()=>{big=!big;const v=$('#gameStage svg');v.style.width=big?'220%':'100%';v.style.maxWidth=big?'none':'420px';$('#zoom').textContent=big?'Zoom out':'Zoom in'};
+  $$('#gameStage [data-a]').forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.a,a=arrows[i];if(done||a.gone)return;
+    if(a.out.some(c=>arrows.some(o=>!o.gone&&o!==a&&o.cells.some(q=>id(...q)===c)))){
+      el.style.color='#e0364f';later(()=>el.style.color='#10163a',400);
+      lives--;$('#st').textContent=hearts();
+      if(!lives){done=true;$('#st').textContent='Out of lives. Try again.'}
+      return;
+    }
+    a.gone=true;el.style.color='#2d8cf0';el.style.pointerEvents='none';
+    const body=el.querySelector('.body'),tip=el.querySelector('.tip'),len=body.getTotalLength(),far=(a.out.length+2)*10,[dx,dy]=a.d,[hx,hy]=a.cells.at(-1);
+    body.setAttribute('d',body.getAttribute('d')+` L${hx*10+5+dx*(far+len)},${hy*10+5+dy*(far+len)}`);
+    body.style.strokeDasharray=`${len} 9999`;
+    const t0=performance.now(),total=far+len;
+    const step=t=>{const m=Math.min(total,(t-t0)*.45);body.style.strokeDashoffset=-m;tip.setAttribute('transform',`translate(${dx*m},${dy*m})`);
+      if(m<total)requestAnimationFrame(step);else el.remove()};
+    requestAnimationFrame(step);
+    if(!--left){done=true;$('#st').textContent='Board cleared!';saveScore(name,200+lv*500+lives*100)}
+  });
 }
 function play(k,lv,two){
   stopTimers();$('#share').hidden=true;
   const head=`<h3>${G[k][1]}</h3>`, again=btn('again','New round');
   const ready=()=>$('#again').onclick=()=>{stopTimers();setup(k)};
   const cells=()=>$$('#gameStage .ttt-cell'), say=t=>$('#st').textContent=t;
-  const name=G[k][1]+` (${LV[lv].toLowerCase()})`;
+  const name=G[k][1]+` (${k==='arrows'?'level '+(lv+1):LV[lv].toLowerCase()})`;
+  if(k==='wordle')return playWordle(lv,name,head,again,ready);
+  if(k==='arrows')return playArrows(lv,name,head,again,ready);
   if(k==='tictactoe'){
     box(head+grid(9)+again);ready();
     let b=Array(9).fill(''),turn='X',done=false;
